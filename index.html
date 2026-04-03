@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Premium Joke App</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+
+
+/* BACKGROUND */
+body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+}
+
+/* GLASS CARD */
+.container {
+    width: 90%;
+    max-width: 420px;
+    padding: 30px;
+    border-radius: 20px;
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(20px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.7);
+    text-align: center;
+    color: #fff;
+    animation: fadeIn 0.6s ease;
+}
+
+/* TITLE */
+h1 {
+    color: #00eaff;
+}
+
+/* JOKE TEXT */
+#joke {
+    margin: 20px 0;
+    font-size: 18px;
+    min-height: 60px;
+    line-height: 1.5;
+    color: #ddd;
+}
+
+/* BUTTON BASE */
+.btn {
+    padding: 12px 18px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    margin: 5px;
+    font-size: 15px;
+    transition: 0.3s;
+}
+
+/* GET BUTTON (NEON BLUE) */
+.get-btn {
+    background: #00eaff;
+    color: black;
+    box-shadow: 0 0 10px #00eaff;
+}
+.get-btn:hover {
+    box-shadow: 0 0 20px #00eaff;
+}
+
+/* COPY BUTTON (PURPLE) */
+.copy-btn {
+    background: #8a2be2;
+    color: white;
+    box-shadow: 0 0 10px #8a2be2;
+}
+.copy-btn:hover {
+    box-shadow: 0 0 20px #8a2be2;
+}
+
+/* SPEAK BUTTON (GREEN) */
+.speak-btn {
+    background: #00ff9d;
+    color: black;
+    box-shadow: 0 0 10px #00ff9d;
+}
+.speak-btn:hover {
+    box-shadow: 0 0 20px #00ff9d;
+}
+
+/* LOADER */
+.loader {
+    display: none;
+    margin: 15px auto;
+    width: 25px;
+    height: 25px;
+    border: 3px solid #00eaff;
+    border-top: transparent;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    100% { transform: rotate(360deg); }
+}
+
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>😂 Joke Generator</h1>
+
+    <p id="joke">Loading joke...</p>
+
+    <div class="loader" id="loader"></div>
+
+    <button class="btn get-btn" onclick="getJoke()">Get Joke</button>
+    <button class="btn copy-btn" onclick="copyJoke()">Copy</button>
+    <button class="btn speak-btn" onclick="speakJoke()">🔊 Speak</button>
+</div>
+
+<script>
+
+// FETCH JOKE
+async function getJoke(){
+    let jokeText = document.getElementById("joke");
+    let loader = document.getElementById("loader");
+
+    window.speechSynthesis.cancel(); // stop speaking if running
+
+    jokeText.innerText = "";
+    loader.style.display = "block";
+
+    try {
+        const res = await fetch("https://icanhazdadjoke.com/", {
+            headers: { Accept: "application/json" }
+        });
+
+        const data = await res.json();
+
+        loader.style.display = "none";
+        jokeText.innerText = data.joke;
+
+    } catch {
+        loader.style.display = "none";
+        jokeText.innerText = "Failed to load joke 😢";
+    }
+}
+
+// COPY JOKE
+function copyJoke(){
+    let text = document.getElementById("joke").innerText;
+
+    if(text.trim() === "") return;
+
+    navigator.clipboard.writeText(text);
+    alert("Copied to clipboard!");
+}
+
+// SPEAK JOKE
+function speakJoke(){
+    let joke = document.getElementById("joke").innerText;
+
+    if(joke.trim() === ""){
+        alert("No joke to read 😅");
+        return;
+    }
+
+    window.speechSynthesis.cancel(); // stop previous
+
+    let speech = new SpeechSynthesisUtterance(joke);
+
+    speech.lang = "en-US";
+    speech.rate = 1;
+    speech.pitch = 1;
+
+    speech.onstart = () => console.log("Speaking...");
+    speech.onend = () => console.log("Done!");
+
+    window.speechSynthesis.speak(speech);
+}
+
+// AUTO LOAD JOKE
+window.onload = getJoke;
+
+</script>
+
+</body>
+</html>
